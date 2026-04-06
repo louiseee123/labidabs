@@ -1,0 +1,677 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Review Flashcards Quiz</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+        }
+
+        h1 {
+            text-align: center;
+            color: white;
+            margin-bottom: 10px;
+            font-size: 2.5rem;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .subtitle {
+            text-align: center;
+            color: rgba(255,255,255,0.9);
+            margin-bottom: 30px;
+            font-size: 1.1rem;
+        }
+
+        .stats {
+            display: flex;
+            justify-content: center;
+            gap: 30px;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+        }
+
+        .stat-box {
+            background: rgba(255,255,255,0.2);
+            backdrop-filter: blur(10px);
+            padding: 15px 30px;
+            border-radius: 15px;
+            color: white;
+            text-align: center;
+        }
+
+        .stat-box .number {
+            font-size: 2rem;
+            font-weight: bold;
+        }
+
+        .stat-box .label {
+            font-size: 0.9rem;
+            opacity: 0.9;
+        }
+
+        .category-filter {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+        }
+
+        .category-btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 25px;
+            background: rgba(255,255,255,0.2);
+            color: white;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 0.95rem;
+        }
+
+        .category-btn:hover, .category-btn.active {
+            background: white;
+            color: #667eea;
+        }
+
+        .flashcard-container {
+            perspective: 1000px;
+            margin-bottom: 30px;
+        }
+
+        .flashcard {
+            width: 100%;
+            min-height: 300px;
+            position: relative;
+            transform-style: preserve-3d;
+            transition: transform 0.6s;
+            cursor: pointer;
+        }
+
+        .flashcard.flipped {
+            transform: rotateY(180deg);
+        }
+
+        .flashcard-face {
+            position: absolute;
+            width: 100%;
+            min-height: 300px;
+            backface-visibility: hidden;
+            border-radius: 20px;
+            padding: 40px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+        }
+
+        .flashcard-front {
+            background: white;
+            color: #333;
+        }
+
+        .flashcard-back {
+            background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);
+            color: white;
+            transform: rotateY(180deg);
+        }
+
+        .category-tag {
+            position: absolute;
+            top: 20px;
+            left: 20px;
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: bold;
+            text-transform: uppercase;
+        }
+
+        .flashcard-front .category-tag {
+            background: #667eea;
+            color: white;
+        }
+
+        .flashcard-back .category-tag {
+            background: rgba(255,255,255,0.3);
+            color: white;
+        }
+
+        .question {
+            font-size: 1.4rem;
+            text-align: center;
+            line-height: 1.6;
+            margin-top: 20px;
+        }
+
+        .answer {
+            font-size: 1.6rem;
+            text-align: center;
+            font-weight: bold;
+            line-height: 1.5;
+        }
+
+        .flip-hint {
+            position: absolute;
+            bottom: 20px;
+            font-size: 0.85rem;
+            opacity: 0.6;
+        }
+
+        .controls {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .control-btn {
+            padding: 15px 30px;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            font-size: 1rem;
+            font-weight: bold;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn-prev {
+            background: rgba(255,255,255,0.9);
+            color: #667eea;
+        }
+
+        .btn-next {
+            background: #ff6b6b;
+            color: white;
+        }
+
+        .btn-shuffle {
+            background: #ffd93d;
+            color: #333;
+        }
+
+        .control-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+        }
+
+        .progress-bar {
+            background: rgba(255,255,255,0.2);
+            border-radius: 10px;
+            height: 10px;
+            overflow: hidden;
+            margin-bottom: 20px;
+        }
+
+        .progress-fill {
+            background: white;
+            height: 100%;
+            border-radius: 10px;
+            transition: width 0.3s ease;
+        }
+
+        .card-counter {
+            text-align: center;
+            color: white;
+            font-size: 1rem;
+            margin-top: 10px;
+        }
+
+        .difficulty-btns {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            margin-top: 20px;
+        }
+
+        .diff-btn {
+            padding: 10px 20px;
+            border: 2px solid white;
+            background: transparent;
+            color: white;
+            border-radius: 25px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .diff-btn:hover {
+            background: white;
+            color: #11998e;
+        }
+
+        .diff-btn.easy:hover { color: #38ef7d; }
+        .diff-btn.hard:hover { color: #ff6b6b; }
+
+        @media (max-width: 600px) {
+            h1 { font-size: 1.8rem; }
+            .flashcard-face { padding: 25px; min-height: 250px; }
+            .question { font-size: 1.1rem; }
+            .answer { font-size: 1.3rem; }
+            .control-btn { padding: 12px 20px; font-size: 0.9rem; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>📚 Review Flashcards</h1>
+        <p class="subtitle">Test your knowledge! Click the card to reveal the answer</p>
+
+        <div class="stats">
+            <div class="stat-box">
+                <div class="number" id="totalCards">0</div>
+                <div class="label">Total Cards</div>
+            </div>
+            <div class="stat-box">
+                <div class="number" id="currentCard">0</div>
+                <div class="label">Current</div>
+            </div>
+        </div>
+
+        <div class="category-filter">
+            <button class="category-btn active" data-category="all">All Topics</button>
+            <button class="category-btn" data-category="history">History</button>
+            <button class="category-btn" data-category="science">Science</button>
+            <button class="category-btn" data-category="literature">Literature</button>
+            <button class="category-btn" data-category="language">Language</button>
+            <button class="category-btn" data-category="math">Math</button>
+            <button class="category-btn" data-category="rizal">Rizal</button>
+        </div>
+
+        <div class="progress-bar">
+            <div class="progress-fill" id="progressFill"></div>
+        </div>
+
+        <div class="flashcard-container">
+            <div class="flashcard" id="flashcard">
+                <div class="flashcard-face flashcard-front">
+                    <span class="category-tag" id="frontCategory">History</span>
+                    <p class="question" id="question">Click to load cards</p>
+                    <span class="flip-hint">👆 Click to flip</span>
+                </div>
+                <div class="flashcard-face flashcard-back">
+                    <span class="category-tag" id="backCategory">History</span>
+                    <p class="answer" id="answer">Answer will appear here</p>
+                    <div class="difficulty-btns">
+                        <button class="diff-btn easy" onclick="markEasy(event)">✓ Got it</button>
+                        <button class="diff-btn hard" onclick="markHard(event)">✗ Review</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="controls">
+            <button class="control-btn btn-prev" onclick="prevCard()">← Previous</button>
+            <button class="control-btn btn-shuffle" onclick="shuffleCards()">🔀 Shuffle</button>
+            <button class="control-btn btn-next" onclick="nextCard()">Next →</button>
+        </div>
+
+        <p class="card-counter"><span id="cardNum">0</span> / <span id="totalNum">0</span></p>
+    </div>
+
+    <script>
+        const flashcardsData = [
+            // HISTORY
+            { q: "Who among the following is more political realistically, rather than a political idealist?", a: "Julius Caesar", category: "history" },
+            { q: "The Philippines was discovered in 1521 by a Portuguese explorer:", a: "Ferdinand Magellan", category: "history" },
+            { q: "Who changed the date of the Philippine independence from July 4 to June 12?", a: "Diosdado Macapagal", category: "history" },
+            { q: "Who declared Philippine independence?", a: "Aguinaldo", category: "history" },
+            { q: "Sublime paralytic / Dakilang lumpo:", a: "Apolinario Mabini", category: "history" },
+            { q: "Who said 'Those who have less in life should have more in law'?", a: "Ramon Magsaysay", category: "history" },
+            { q: "Austerity Program - Bard of Bohol, Prince of Visayan poets:", a: "Carlos P. Garcia", category: "history" },
+            { q: "First Spanish friar to attack 'Noli' and 'Fili':", a: "Fray Jose Rodriguez", category: "history" },
+            { q: "Spanish Governor who signed the death sentence of Dr. Rizal:", a: "Gen. Camilio G. De Polavieja", category: "history" },
+            { q: "Who helped Dr. Rizal in preparing the constitution of La Liga Filipina?", a: "Jose Maria Basa", category: "history" },
+            { q: "Cabinet Crisis:", a: "Leonard Wood", category: "history" },
+            { q: "Great Dissenter / Proponent:", a: "Claro M. Recto", category: "history" },
+            { q: "Sponsored the Rizal bill in 1425:", a: "Jose P. Laurel", category: "history" },
+            { q: "Kamay na bakal:", a: "Rafael Izquierdo", category: "history" },
+            { q: "First Philippine President from the Ilocos Region:", a: "Elpidio Quirino", category: "history" },
+            { q: "Philippine President during the Japanese occupation:", a: "Jose P. Laurel", category: "history" },
+            { q: "Third and last military governor of the Philippines:", a: "Gen. Arthur MacArthur", category: "history" },
+            { q: "Blood Compact - Peace forged in Bohol between Legaspi and Sikatuna:", a: "Blood Compact", category: "history" },
+            { q: "Who made peso the best performing currency?", a: "Arroyo / Strong Republic", category: "history" },
+            { q: "Lead the secularization movement:", a: "Pelaez", category: "history" },
+            { q: "First army chief / Husband of Agueda Esteban:", a: "Artemio Ricarte", category: "history" },
+            { q: "Civilization had first been born in:", a: "Middle East / Mesopotamia / Iraq", category: "history" },
+            { q: "Birth place of humanity / The cradle of mankind:", a: "Africa (East Africa)", category: "history" },
+            { q: "Germany's first woman chancellor:", a: "Angela Merkel", category: "history" },
+            { q: "Great Britain's first woman chancellor:", a: "Margaret Thatcher", category: "history" },
+            { q: "England's Virgin Queen:", a: "Queen Elizabeth I", category: "history" },
+            { q: "Gregoria de Jesus saw her husband:", a: "Andres Bonifacio", category: "history" },
+            { q: "Procopio - brother of:", a: "Bonifacio", category: "history" },
+            { q: "Mt. Buntis - where they were killed:", a: "Bonifacio brothers", category: "history" },
+            { q: "'I shall return' - Australia:", a: "Douglas MacArthur", category: "history" },
+            { q: "'I have returned' - Philippines:", a: "Douglas MacArthur", category: "history" },
+            { q: "Comprehensive agrarian reform main objective:", a: "Distribute all arable lands", category: "history" },
+            { q: "Regular Priest:", a: "Spanish", category: "history" },
+            { q: "Secular Priest:", a: "Filipino", category: "history" },
+            { q: "Full time alipin:", a: "Saguigilid", category: "history" },
+            { q: "Part-time alipin:", a: "Namamahay", category: "history" },
+            { q: "Filipinas (song) composer:", a: "Villa-Lobos", category: "history" },
+            { q: "Maharlika (term) associated with:", a: "Marcos", category: "history" },
+            { q: "Saint Lazaro:", a: "Magellan", category: "history" },
+            { q: "Pearl of the Orient (by Father Juan Jay Delgado):", a: "Philippines", category: "history" },
+            { q: "Pearl of the Orient Seas (by Rizal):", a: "Philippines", category: "history" },
+            { q: "Galleon trade partner:", a: "Mexico / Acapulco Mexico", category: "history" },
+            { q: "City named 'Distinguished and ever loyal city' by Legazpi:", a: "Manila", category: "history" },
+            { q: "The gas lamp that used to lighten the streets in Intramuros:", a: "Kinkee", category: "history" },
+            { q: "Old name of EDSA during WWII:", a: "Highway 54", category: "history" },
+            { q: "First satellite launched by the Philippines:", a: "Diwata 1", category: "history" },
+            { q: "Kauna-unahang manlilimbag na Pilipino:", a: "Tomas Pinpin", category: "history" },
+            { q: "Mountain that separates Europe and Asia:", a: "Ural Mountain", category: "history" },
+            { q: "Largest and coldest desert:", a: "Antarctica", category: "history" },
+            { q: "World's largest ecosystem:", a: "Sahara", category: "history" },
+
+            // RIZAL
+            { q: "The book written by Rizal in defense of alleged laziness of Filipinos:", a: "La Indolencia De Los Filipinos (The Indolence of the Filipinos)", category: "rizal" },
+            { q: "Pen name used by Rizal in La Solidaridad:", a: "Laong Laan", category: "rizal" },
+            { q: "La Solidaridad - type of newspaper:", a: "Fortnightly Newspaper (once every two weeks)", category: "rizal" },
+            { q: "Translation of Rizal's farewell poem by Andres Bonifacio in Tagalog:", a: "Pahimakas", category: "rizal" },
+            { q: "Translated Mi Ultimo Adios to English:", a: "Charles Derbyshire", category: "rizal" },
+            { q: "Who gave the title 'Mi Ultimo Adios'?", a: "Mariano Dacanay / Mariano Ponce", category: "rizal" },
+            { q: "Where was Mi Ultimo Adios hidden?", a: "Alcohol cooking stove", category: "rizal" },
+            { q: "Who gave the alcohol cooking stove as a gift?", a: "Paz Pardo de Tavera", category: "rizal" },
+            { q: "Date of founding of La Solidaridad:", a: "February 15, 1889", category: "rizal" },
+            { q: "Date of last issue of La Solidaridad:", a: "November 15, 1895", category: "rizal" },
+            { q: "Place where Rizal conceived La Liga Filipina:", a: "Hong Kong", category: "rizal" },
+            { q: "Preamble first word:", a: "We", category: "rizal" },
+            { q: "Number of words in Preamble:", a: "75 words", category: "rizal" },
+            { q: "Rizal's favorite mountain:", a: "Mt. Makiling - Calamba, Laguna", category: "rizal" },
+            { q: "First university Rizal attended in early childhood:", a: "Ateneo", category: "rizal" },
+            { q: "Rizal novel written for his mother:", a: "Mi Primera Inspiración", category: "rizal" },
+            { q: "How was Rizal executed?", a: "Firing squad / All Filipino", category: "rizal" },
+            { q: "A La Juventud Filipina - written by Rizal at:", a: "UST / The crowning glory of Jose Rizal", category: "rizal" },
+            { q: "Surname Rizal used at the airport going to Madrid:", a: "Mercado", category: "rizal" },
+            { q: "Jose Rizal believed:", a: "Pen is better than sword", category: "rizal" },
+            { q: "Main character of Noli Me Tangere:", a: "Ibarra", category: "rizal" },
+            { q: "Epitome of traditional Filipino woman (meek, submissive, obedient):", a: "Maria Clara", category: "rizal" },
+            { q: "Social cancer / novel revealing abuses of Spanish government:", a: "Noli Me Tangere", category: "rizal" },
+
+            // SCIENCE
+            { q: "Depletion of dissolved oxygen results in:", a: "Diminished sea harvest", category: "science" },
+            { q: "Eutrophication - nutrients that cause algal bloom:", a: "Nitrogen and Phosphorus", category: "science" },
+            { q: "Low oxygen condition:", a: "Hypoxia", category: "science" },
+            { q: "No oxygen at all:", a: "Anoxia", category: "science" },
+            { q: "Hypertrophication is associated with:", a: "Septic tank", category: "science" },
+            { q: "Esters are organic compounds used in manufacturing:", a: "Perfumes", category: "science" },
+            { q: "Molecules that contain an organism's genetic makeup:", a: "Nucleic Acid", category: "science" },
+            { q: "When DNA is damaged and not repaired but replicated:", a: "Mutation", category: "science" },
+            { q: "Sustainable energy source that is not depleted:", a: "Sunlight", category: "science" },
+            { q: "Hypotonic solution effect on plant:", a: "The plant will swell, burst, become turgid", category: "science" },
+            { q: "Hypertonic solution effect on plant:", a: "Shrink, shrivelled, plasmolyzed", category: "science" },
+            { q: "Food rich in calcium:", a: "Dairy products", category: "science" },
+            { q: "Dengue vector belongs to:", a: "Arthropoda", category: "science" },
+            { q: "Not an example of biome:", a: "Lake", category: "science" },
+            { q: "Evolutionary history:", a: "Phylogeny", category: "science" },
+            { q: "Oxygen is the waste product of:", a: "Photosynthesis", category: "science" },
+            { q: "Hair-like structure:", a: "Cilia", category: "science" },
+            { q: "Homologous organs (bat wings, human arm, seal flippers):", a: "Same origin, different function", category: "science" },
+            { q: "Analogous organs:", a: "Same function, different origin", category: "science" },
+            { q: "Plasmodium falciparum causes:", a: "Malaria", category: "science" },
+            { q: "Lake Baikal is located in:", a: "Russia", category: "science" },
+            { q: "Projectile motion path:", a: "Parabolic", category: "science" },
+            { q: "Not a characteristic of Homo habilis:", a: "Manipulating fire (Homo erectus)", category: "science" },
+            { q: "Insulin is used for:", a: "Diabetes mellitus / Produced by pancreas", category: "science" },
+            { q: "Partially molten layer of the earth:", a: "Asthenosphere", category: "science" },
+            { q: "Technology for breeding endangered species:", a: "Artificial Insemination", category: "science" },
+            { q: "Measure of system's energy unavoidable for useful work:", a: "Entropy", category: "science" },
+            { q: "Iron is what type of magnetic material?", a: "Ferromagnetic", category: "science" },
+            { q: "In the evening, plants produce:", a: "Carbon Dioxide", category: "science" },
+            { q: "Where does the wettest season occur?", a: "Coastal areas in tropics", category: "science" },
+            { q: "Enabled geologists to date rocks accurately:", a: "Radioactivity", category: "science" },
+            { q: "Father of Seismology:", a: "Robert Mallet", category: "science" },
+            { q: "Kyoto Protocol - addresses:", a: "Greenhouse Gases / Carbon Dioxide / Environmental Protection", category: "science" },
+            { q: "Montreal Protocol - addresses:", a: "Ozone layer", category: "science" },
+            { q: "Non-pathogenic microorganism:", a: "Probiotics / Bifidobacteria", category: "science" },
+            { q: "The body's largest organ:", a: "Skin", category: "science" },
+            { q: "Alzheimer's Disease causes:", a: "Memory loss", category: "science" },
+            { q: "Conduction is to solid, radiation is to:", a: "Vacuum of space / Plasma", category: "science" },
+            { q: "The demand for energy is predicted to double in 2040 - solution:", a: "Alternative sources of energy", category: "science" },
+
+            // LITERATURE
+            { q: "Analects - written by:", a: "Confucius", category: "literature" },
+            { q: "National artist for literature in 1976:", a: "Nick Joaquin - Quijano de Manila", category: "literature" },
+            { q: "National artist for literature in 1973:", a: "Jose Garcia Villa", category: "literature" },
+            { q: "Author of Purgatory / Divine Comedy:", a: "Dante Alighieri", category: "literature" },
+            { q: "Dead Stars - author:", a: "Paz Marquez Benitez", category: "literature" },
+            { q: "Dead Stars - main characters:", a: "Julia, Alfredo, Esperanza", category: "literature" },
+            { q: "Julia in Dead Stars:", a: "Alfredo's crush", category: "literature" },
+            { q: "Esperanza in Dead Stars:", a: "Alfredo's fiancée/wife", category: "literature" },
+            { q: "Little Mammo Said and Bunsay - author:", a: "Edith Tiempo", category: "literature" },
+            { q: "First mythical geographer:", a: "Homer", category: "literature" },
+            { q: "Samuel Langhorne Clemens - pen name:", a: "Mark Twain", category: "literature" },
+            { q: "Very first serialized Filipino cartoon strip:", a: "Kenkoy", category: "literature" },
+            { q: "Famous composer from Angono:", a: "San Pedro", category: "literature" },
+            { q: "Epic poem about Achilles' anger against Agamemnon:", a: "The Iliad of Homer", category: "literature" },
+            { q: "O. Henry's real name:", a: "William Sydney Porter", category: "literature" },
+            { q: "The Gift of the Magi - author:", a: "O. Henry", category: "literature" },
+            { q: "Alibaba and the Forty Thieves, Aladdin - from:", a: "The Arabian Nights", category: "literature" },
+            { q: "A person who knows a lot of subjects is a:", a: "Polymath", category: "literature" },
+            { q: "Silas Marner and Middlemarch - author (pen name George Eliot):", a: "Mary Ann Evans", category: "literature" },
+            { q: "Two ill-fated starred lovers:", a: "Romeo and Juliet", category: "literature" },
+            { q: "Idyllic golden age of art:", a: "Mona Lisa", category: "literature" },
+            { q: "William Shakespeare period:", a: "Elizabethan Period", category: "literature" },
+            { q: "First epic:", a: "Gilgamesh", category: "literature" },
+            { q: "Pinakamatandang epiko ng Pilipinas:", a: "Alim", category: "literature" },
+            { q: "Hari ng mga makata sa Katagalugan:", a: "Jose dela Cruz / Huseng Sisiw", category: "literature" },
+            { q: "Jose Corazon de Jesus - wrote:", a: "Ang Bayan Ko (song by Freddie Aguilar)", category: "literature" },
+            { q: "Poet of the workers / Ama ng manggagawa:", a: "Amado Hernandez", category: "literature" },
+            { q: "Puhunan laban sa paggawa at sosyalismo:", a: "Banaag at Sikat / Lope K. Santos", category: "literature" },
+            { q: "Exchange of letters (epistolary) - example:", a: "Urbana at Felisa", category: "literature" },
+            { q: "Literary pieces that teach moral lesson:", a: "Didactic", category: "literature" },
+            { q: "The last two lines of a sonnet:", a: "Heroic Couplet", category: "literature" },
+            { q: "The art of growing flowers, fruits and vegetables:", a: "Horticulture", category: "literature" },
+
+            // LANGUAGE
+            { q: "We admire ___ when my sister plays the violin for ___.", a: "Her, us", category: "language" },
+            { q: "Malinaw na paliwanag, matikas na tindig at napapanahong paksa:", a: "Talumpati / Speech", category: "language" },
+            { q: "Ang pagpapalitan ng ideya o opinyon:", a: "Wika", category: "language" },
+            { q: "Isang uri ng panulat na karaniwang ginagamit ng akmang pantig at tugma:", a: "Tula", category: "language" },
+            { q: "Pinakamahalagang gamit ng wika:", a: "Pagsusulat, pagbasa, paliwanagan", category: "language" },
+            { q: "Uri ng panghalip na ginagamit panturo sa mga bagay:", a: "Pamatlig", category: "language" },
+            { q: "Thoughts and feelings not easily observed are:", a: "Covert / Hidden", category: "language" },
+            { q: "Information privacy:", a: "Habeas data", category: "language" },
+            { q: "Salitang ugat:", a: "Walang kahalong panlapi", category: "language" },
+            { q: "Sound ___ : decision", a: "Sound decision", category: "language" },
+            { q: "'The Lord is my shepherd' - figure of speech:", a: "Metaphor", category: "language" },
+            { q: "Arbitrary means:", a: "Nauunawaan ng lahat", category: "language" },
+            { q: "We failed to finish ___ work, were you able to finish ___?", a: "our, yours", category: "language" },
+            { q: "Loquacious means:", a: "Verbose", category: "language" },
+            { q: "'Pseudo' means:", a: "False", category: "language" },
+            { q: "Wika ang ginamit sa LAHAT ng ito, maliban sa:", a: "Pakikipagdigma", category: "language" },
+            { q: "Sayaw, agaw, taynga:", a: "Diptonggo", category: "language" },
+            { q: "'Sapagkat' is:", a: "Pananhi", category: "language" },
+            { q: "Siya ay HUWARANG mag-aaral - type of word:", a: "Pang-Uri / Adjective", category: "language" },
+            { q: "Disenfranchise means:", a: "Removal of the right to vote", category: "language" },
+            { q: "One of the documents ___ misplaced:", a: "was", category: "language" },
+            { q: "Judas ___: hanged himself", a: "Iscariot", category: "language" },
+
+            // MATH
+            { q: "Two consecutive numbers have a sum of 102. What are the numbers?", a: "50 and 52", category: "math" },
+            { q: "What is the exponent in the expression 13x²+y?", a: "2", category: "math" },
+            { q: "Area of a circle inscribed in a square:", a: "9", category: "math" },
+            { q: "LCM of 5, 6, 7:", a: "210", category: "math" },
+            { q: "A double bed is priced at 5,000 less a discount of 20%. What is the final price?", a: "4,000", category: "math" },
+            { q: "Half of the celestial sphere:", a: "Hemisphere", category: "math" },
+
+            // PHILOSOPHY & OTHERS
+            { q: "Taoism/Daoism - founder:", a: "Lao Tzu", category: "history" },
+            { q: "Oldest religion in Asia:", a: "Hinduism", category: "history" },
+            { q: "Use of reason:", a: "Thomas Aquinas", category: "history" },
+            { q: "Use of faith:", a: "St. Augustine", category: "history" },
+            { q: "Largest Pyramid:", a: "The Great Pyramid", category: "history" },
+            { q: "Mysticism and spiritualism - associated with:", a: "Asia", category: "history" },
+            { q: "A generalized image of an object:", a: "Concept", category: "science" },
+            { q: "Specific information:", a: "Fact", category: "science" },
+            { q: "Lowest form of learning in humans:", a: "Perceiving", category: "science" },
+            { q: "Lowest form of learning in animals:", a: "Conditioning", category: "science" },
+            { q: "A professional teacher should faithfully observe the:", a: "Code of Ethics", category: "history" },
+            { q: "Field Study is a strategy to:", a: "Describe an event in its natural environment", category: "science" },
+            { q: "One instance of taking away life without due process:", a: "Salvaging", category: "history" },
+            { q: "Fundamental law of the land:", a: "Constitution", category: "history" },
+            { q: "A person's right to protection against unlawful disappearance:", a: "Writ of Amparo", category: "history" },
+            { q: "The Philippine legislature is bicameral because it has:", a: "2 chambers", category: "history" },
+            { q: "Law that gives more autonomy to towns, cities and provinces:", a: "Local Government Code", category: "history" },
+            { q: "The right of suffrage - Article:", a: "Article V", category: "history" },
+            { q: "Reduccion - Spanish policy for resettlement to form:", a: "Cabeceras / Pueblos", category: "history" },
+            { q: "When raw scores are converted to percent, letter marks or number marks:", a: "Transmutation", category: "science" },
+            { q: "Show progress in academic grades:", a: "Line graph", category: "science" },
+            { q: "Jargon of academe:", a: "Pedagogy", category: "language" },
+            { q: "Between the tropic of cancer and arctic circle is a:", a: "Zone", category: "science" },
+            { q: "Habitat is an organism's ideal:", a: "Environment", category: "science" },
+            { q: "Population increased geometrically but food supplies don't - theory:", a: "Malthusian", category: "science" },
+            { q: "No two individuals are the same:", a: "Individual differences", category: "science" },
+            { q: "An avocado tree planted beside sampaguita plant shows:", a: "Competition", category: "science" },
+            { q: "Double standard morality - example:", a: "A married man who flirts with someone", category: "history" },
+            { q: "Desert environment leads to:", a: "Decreased transpiration", category: "science" },
+            { q: "'OFWs' are called:", a: "Unsung Heroes", category: "history" },
+            { q: "I have difficulty making both ends meet means:", a: "Di mapagkasya", category: "language" },
+            { q: "The candidate was obviously 'agitated' means:", a: "Nervousness", category: "language" },
+            { q: "The twenty first century witnessed that technology ___:", a: "Has improved", category: "science" },
+            { q: "Philippines is made up of thousands of islands called:", a: "Archipelago", category: "history" },
+            { q: "Part of the ocean partly enclosed by land:", a: "Gulf", category: "science" },
+            { q: "Weather inversion - warm air is:", a: "Above, cool air is trapped below", category: "science" },
+            { q: "Skype is used for:", a: "Face to face communication", category: "science" },
+            { q: "Computers brain is called:", a: "Central Processing Unit / CPU", category: "science" },
+            { q: "Educational theorist who experimented with animals:", a: "Skinner / White rat", category: "science" },
+            { q: "Earliest form of writing in the Philippines:", a: "Baybayin / Alibata", category: "history" },
+            { q: "Aklat na binabasa upang makakuha ng tiyak na impormasyon:", a: "Sangguniang Aklat", category: "literature" },
+            { q: "Aklat na nagtataglay ng pinakahuling impormasyon:", a: "Almanac", category: "literature" },
+            { q: "Pagsasaling wikang teknikal ay gamit sa:", a: "Agham", category: "language" },
+            { q: "Founded PETA (Philippine Educational Theater Association):", a: "Cecile Guidote-Alvarez", category: "history" },
+            { q: "Lupang Hinirang was sung for the first time in Filipino in:", a: "1956", category: "history" },
+            { q: "First Filipino bread:", a: "Pan de regla", category: "history" },
+            { q: "Established by Americans for aspiring educators in 1901:", a: "Philippine Normal University / PNU", category: "history" },
+            { q: "Contains more information about theories on origin of solar system:", a: "Almanac", category: "literature" },
+            { q: "Three prominent ilustrados in Spain:", a: "Rizal, Del Pilar, Ponce", category: "history" },
+            { q: "All of these contribute to greenhouse effect EXCEPT:", a: "Excessive use of detergent", category: "science" },
+        ];
+
+        let currentCards = [...flashcardsData];
+        let currentIndex = 0;
+        let filteredCards = [...flashcardsData];
+
+        const flashcard = document.getElementById('flashcard');
+        const questionEl = document.getElementById('question');
+        const answerEl = document.getElementById('answer');
+        const frontCategoryEl = document.getElementById('frontCategory');
+        const backCategoryEl = document.getElementById('backCategory');
+        const cardNumEl = document.getElementById('cardNum');
+        const totalNumEl = document.getElementById('totalNum');
+        const totalCardsEl = document.getElementById('totalCards');
+        const currentCardEl = document.getElementById('currentCard');
+        const progressFill = document.getElementById('progressFill');
+
+        function updateCard() {
+            if (filteredCards.length === 0) {
+                questionEl.textContent = "No cards in this category";
+                answerEl.textContent = "Select a different category";
+                return;
+            }
+
+            const card = filteredCards[currentIndex];
+            questionEl.textContent = card.q;
+            answerEl.textContent = card.a;
+            frontCategoryEl.textContent = card.category;
+            backCategoryEl.textContent = card.category;
+            
+            cardNumEl.textContent = currentIndex + 1;
+            totalNumEl.textContent = filteredCards.length;
+            currentCardEl.textContent = currentIndex + 1;
+            totalCardsEl.textContent = filteredCards.length;
+            
+            const progress = ((currentIndex + 1) / filteredCards.length) * 100;
+            progressFill.style.width = progress + '%';
+            
+            flashcard.classList.remove('flipped');
+        }
+
+        flashcard.addEventListener('click', () => {
+            flashcard.classList.toggle('flipped');
+        });
+
+        function nextCard() {
+            if (filteredCards.length === 0) return;
+            currentIndex = (currentIndex + 1) % filteredCards.length;
+            updateCard();
+        }
+
+        function prevCard() {
+            if (filteredCards.length === 0) return;
+            currentIndex = (currentIndex - 1 + filteredCards.length) % filteredCards.length;
+            updateCard();
+        }
+
+        function shuffleCards() {
+            for (let i = filteredCards.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [filteredCards[i], filteredCards[j]] = [filteredCards[j], filteredCards[i]];
+            }
+            currentIndex = 0;
+            updateCard();
+        }
+
+        function filterCards(category) {
+            if (category === 'all') {
+                filteredCards = [...flashcardsData];
+            } else {
+                filteredCards = flashcardsData.filter(card => card.category === category);
+            }
+            currentIndex = 0;
+            updateCard();
+        }
+
+        // Category filter buttons
+        document.querySelectorAll('.category-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                document.querySelectorAll('.category-btn').forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+                filterCards(btn.dataset.category);
+            });
+        });
+
+        function markEasy(e) {
+            e.stopPropagation();
+            nextCard();
+        }
+
+        function markHard(e) {
+            e.stopPropagation();
+            nextCard();
+        }
+
+        // Keyboard navigation
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'ArrowRight' || e.key === ' ') {
+                nextCard();
+            } else if (e.key === 'ArrowLeft') {
+                prevCard();
+            } else if (e.key === 'ArrowUp' || e.key === 'ArrowDown' || e.key === 'Enter') {
+                flashcard.classList.toggle('flipped');
+            }
+        });
+
+        // Initialize
+        updateCard();
+    </script>
+</body>
+</html>
